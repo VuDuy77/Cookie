@@ -7838,9 +7838,19 @@ document.getElementById('coinFlipResult').style.display = 'none';
 }
 (function() {
 'use strict';
-let performanceMode = localStorage.getItem('performanceMode') === 'true';
+let performanceMode = localStorage.getItem('performanceMode') !== 'false'; // Default ON
 const isWeakDevice = navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4;
-if (isWeakDevice && !localStorage.getItem('performanceMode')) {
+    
+    // Default: Performance Mode is ON for everyone
+    // Users can turn it OFF if they have powerful devices
+// Set default to ON if first time
+    if (!localStorage.getItem('performanceMode')) {
+        performanceMode = true;
+        localStorage.setItem('performanceMode', 'true');
+    }
+    
+    // Also enable for weak devices
+    if (isWeakDevice && localStorage.getItem('performanceMode') !== 'false') {
 performanceMode = true;
 localStorage.setItem('performanceMode', 'true');
 }
@@ -7911,5 +7921,17 @@ font-weight: bold;
 box-shadow: 0 4px 12px rgba(0,255,0,0.3);
 transition: all 0.2s;
 " onmouseover="this.style.background='rgba(0,255,0,0.1)'" onmouseout="this.style.background='rgba(0,0,0,0.8)'">
-⚡ Performance
-</button></div></body></html>
+⚡ Performance (ON)
+</button></div><script>
+// Update button text based on performance mode status
+window.addEventListener('load', function() {
+    const perfBtn = document.querySelector('#perfModeToggle button');
+    if (perfBtn) {
+        const isOn = localStorage.getItem('performanceMode') !== 'false';
+        perfBtn.textContent = isOn ? '⚡ Performance (ON)' : '⚡ Performance (OFF)';
+        perfBtn.style.borderColor = isOn ? '#00ff00' : '#ff0000';
+        perfBtn.style.color = isOn ? '#00ff00' : '#ff0000';
+    }
+});
+</script>
+</body></html>
